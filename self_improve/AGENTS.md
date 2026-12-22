@@ -177,6 +177,22 @@ format, content depth, and cross-call duplication.
    `run_optimization_iteration.py` verifies this automatically. Iteration 24
    was invalidated because the runner ran against main.
 
+6. **Never change a PR after its experiment has run.** The results in
+   PlanExe-prompt-lab belong to that exact commit. When the verdict asks for a fix,
+   close the PR and open a new one from `main` with the fix in it.
+
+7. **Finish an experiment without being asked.** Commit and push the new history and
+   analysis files in PlanExe-prompt-lab, then post the verdict on the PR with what
+   got better, what got worse and what needs fixing. The merge itself waits for the
+   maintainer's go-ahead.
+
+8. **For `deduplicate_levers`, pass
+   `--baseline-dir snapshot/0_identify_potential_levers`.** The default input holds
+   five levers in three copies each, which is too easy to tell versions apart.
+
+9. **Send the runner's output to a log file** and check for completion. Reading all
+   of it fills an agent's context.
+
 ## Prerequisites
 
 - Python 3.11: `/opt/homebrew/bin/python3.11` (has llama_index and dependencies).

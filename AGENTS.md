@@ -1,6 +1,8 @@
 # PlanExe agent instructions
 
 Scope: repo-level guardrails for PlanExe services and shared packages.
+This is PlanExe v1. New plans are made with
+[PlanExe2](https://github.com/PlanExeOrg/PlanExe2).
 Always check the package-level `AGENTS.md` for file-specific rules
 (use `rg --files -g 'AGENTS.md'` if you are unsure).
 
@@ -24,6 +26,18 @@ Always check the package-level `AGENTS.md` for file-specific rules
 - **Never commit directly to `main`.** Always create a feature branch
   (e.g. `feat/short-description`, `fix/short-description`) and commit there.
   Push the branch and open a PR so CI can verify the changes.
+- **Never merge a PR on your own.** After opening it, stop and let the maintainer
+  look. Merge only when told to, with CI green, using `gh pr merge --merge`.
+  Never use `--admin` to get past the branch protection. Afterwards, delete the
+  branch locally and on GitHub.
+- **Never touch the `railway-production` branch.** It is what gets deployed.
+- Check the repository and branch (`pwd && git branch --show-current`) before
+  creating a branch or committing; the PlanExe repositories are easy to mix up.
+- Don't switch the branch of a checkout somebody else may be using. Work in a
+  `git worktree`, or ask first.
+- Don't copy anything from a real user's plan into prompts, code, tests, comments
+  or commit messages: no names, places, techniques or units. Invent an example
+  from a different field.
 - Do not add real API keys or passwords to `.env`, `.env.*`, or any `llm_config/*.json` file.
 - Treat `track_activity.jsonl` as sensitive (may contain API keys/tokens).
   Never expose it to end users.
@@ -82,6 +96,26 @@ Always check the package-level `AGENTS.md` for file-specific rules
 - Formatting/linting: no repo-wide formatter is configured; follow existing
   file style and do not add new lint tools unless requested.
 
+- Naming: no leading underscore on new module-level constants, classes or
+  functions. Say in a docstring that something is internal.
+- Comments: describe what the code is now. What used to be wrong belongs in the
+  commit message.
+- Languages and fields: plans come in many languages, fields and currencies. Don't
+  build fixed lists of English or business words, or of currencies, into scoring,
+  ranking or classification. Use signals that work anywhere, such as digits, `%`
+  and unit symbols, or find the currency codes in the input.
+
+## Prompts and generated output
+- When generated output has a flaw, fix the prompt or code that made it, not the
+  file. The next run would bring the flaw back.
+- Before editing a prompt, read the `OPTIMIZE_INSTRUCTIONS` in its module, if there
+  is one. It records what has gone wrong before.
+- Write rules as general principles. Never put words or examples from the test
+  plans into a prompt: the score then rises without anything being better. Search
+  the prompt for such words before committing.
+- Don't enforce that with a list of banned words in a test. The list is itself
+  fitted to today's test plans.
+
 ## LLM structured-output schemas (Literal vs Enum)
 - In Pydantic models used for LLM structured output, use `Literal["a", "b"]`
   instead of an `Enum` type for field annotations.
@@ -105,6 +139,8 @@ Always check the package-level `AGENTS.md` for file-specific rules
 - `worker_plan_database`: add deps in `requirements.txt`.
 - Do not `pip install` ad-hoc without recording the dependency in the
   package manifest.
+- Use stable releases only. If a security fix exists only as a pre-release, leave
+  the alert open and say so.
 
 ## Strategic Alignment (The PlanExe Mindset)
 We are evolving from a "Plan Generator" (rough drafts) to a "Plan Execution Engine" (enterprise-grade).
